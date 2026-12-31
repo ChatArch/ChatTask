@@ -38,7 +38,7 @@ chattask task create --definition-dir ./example-task --image-profile python-pack
 | `GET /api/task-library` | 当前身份可见的普通 Task 与 Python 发版 Task，最多 100 项 |
 | `GET/PUT /api/durable/tasks/{id}/package` | 读取定义、按 `expected_revision` 和稳定 `request_id` 保存新 `files` |
 | `GET /api/durable/tasks/{id}/package.zip` | 下载定义；可选 `revision` |
-| `POST /api/durable/tasks/{id}/reuse` | 新私有实例，不继承通过状态 |
+| `POST /api/durable/tasks/{id}/reuse` | 新建私有任务，不继承通过状态。未传 `instructions` 时，新目标和首轮指令取自当前已保存版本的 `instruction.md`，而不是原任务创建时的目标。 |
 | `POST /api/durable/tasks/{id}/runs/{run}/evaluate` | 持久排队，独立 worker 执行，不在 HTTP 请求内运行脚本 |
 | `GET /api/durable/tasks/{id}/runs/{run}/evaluations` | 原轮次的验证历史 |
 | `POST /api/durable/tasks/{id}/review` | `request_id`、`run_id`、`expected_revision`、`decision`、逐项 `criteria`、`notes` 的显式人工决定 |

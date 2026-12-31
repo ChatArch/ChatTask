@@ -38,7 +38,7 @@ chattask task create --definition-dir ./example-task --image-profile python-pack
 | `GET /api/task-library` | Visible general/Python release Tasks, at most 100 items |
 | `GET/PUT /api/durable/tasks/{id}/package` | Read definition or save `files` with stable `request_id` and `expected_revision` |
 | `GET /api/durable/tasks/{id}/package.zip` | Definition ZIP with optional `revision` |
-| `POST /api/durable/tasks/{id}/reuse` | New private Task without inherited success |
+| `POST /api/durable/tasks/{id}/reuse` | Create a private Task without inheriting success. If `instructions` is omitted, the new goal and first round use the current saved revision’s `instruction.md`, not the original Task’s initial goal. |
 | `POST /api/durable/tasks/{id}/runs/{run}/evaluate` | Durable evaluation queue; HTTP never executes submitted scripts |
 | `GET /api/durable/tasks/{id}/runs/{run}/evaluations` | That exact round's evaluation history |
 | `POST /api/durable/tasks/{id}/review` | Explicit `request_id`, `run_id`, `expected_revision`, `decision`, criterion evidence and `notes` |

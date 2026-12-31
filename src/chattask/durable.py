@@ -260,7 +260,7 @@ class DurableTaskService:
         if definition['legacy']:
             raise ValueError('legacy task requires an authored definition before reuse')
         return self.create(actor, {'request_id': body['request_id'],
-                                  'instructions': body.get('instructions', original['goal']),
+                                  'instructions': body.get('instructions', definition['files']['instruction.md']),
                                   'image_profile': body.get('image_profile', original['image_profile']),
                                   'definition': definition['files']})
 

@@ -83,6 +83,39 @@ def test_edit_uses_cas_and_does_not_rewrite_previous_revision(tmp_path):
                                              'definition':definition('Changed again')})
 
 
+def test_default_reuse_queues_the_revised_instruction_without_rewriting_history(tmp_path):
+    svc = service(tmp_path)
+    source = create(svc)
+    ident = source['id']
+    before = package(svc, source)
+    svc.pause('owner', ident, {'request_id': 'pause'})
+    revised = svc.revise_package('owner', ident, {
+        'request_id': 'edit', 'expected_revision': before['revision'], 'definition': definition(),
+    })
+    expected = revised['files']['instruction.md']
+    assert expected != source['goal'] and expected != revised['purpose']
+
+    request = {'request_id': 'reuse'}
+    reused = svc.reuse_package('owner', ident, request)
+    run, = svc.runs('owner', reused['id'])
+    assert run['package_revision'] == revised['revision']
+    assert run['instructions'] == reused['goal'] == expected
+    assert svc.reuse_package('owner', ident, request)['id'] == reused['id']
+    assert svc.runs('owner', ident)[0]['instructions'] == source['goal']
+    assert svc.package('owner', ident, before['revision'])['files'] == before['files']
+
+
+def test_reuse_distinguishes_omitted_instructions_from_an_explicit_request(tmp_path):
+    svc = service(tmp_path)
+    ident = create(svc, definition=definition())['id']
+    reused = svc.reuse_package('owner', ident, {'request_id': 'custom', 'instructions': 'Custom request'})
+    assert svc.runs('owner', reused['id'])[0]['instructions'] == 'Custom request'
+    with pytest.raises(ValueError, match='instructions'):
+        svc.reuse_package('owner', ident, {'request_id': 'empty', 'instructions': ''})
+    with pytest.raises(KeyError):
+        svc.reuse_package('stranger', ident, {'request_id': 'unrelated'})
+
+
 def test_legacy_task_view_is_read_only_and_has_no_retroactive_score(tmp_path):
     svc=service(tmp_path);task=create(svc)
     raw=svc.store.get('durable_tasks',task['id']);raw.pop('package',None)

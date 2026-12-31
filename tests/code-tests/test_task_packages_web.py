@@ -67,6 +67,17 @@ def test_definition_routes_are_private_and_export_a_real_package(tmp_path):
             assert invalid.status_code==409
             reused=await client.post(url+'/reuse',headers=owner,json={'request_id':'reuse'})
             assert reused.status_code==200 and reused.json()['id']!=ident
+            durable.pause('owner', ident, {'request_id': 'pause'})
+            files = {**package['files'], 'instruction.md': 'Compare the two reports'}
+            edited = await client.put(url+'/package', headers=owner, json={
+                'request_id': 'revise', 'expected_revision': package['revision'], 'definition': files,
+            })
+            assert edited.status_code == 200
+            fresh = await client.post(url+'/reuse', headers=owner, json={'request_id': 'after-edit'})
+            assert fresh.status_code == 200
+            run, = durable.runs('owner', fresh.json()['id'])
+            assert run['package_revision'] == edited.json()['revision']
+            assert run['instructions'] == fresh.json()['goal'] == files['instruction.md']
     asyncio.run(exercise())
 
 
@@ -149,4 +160,3 @@ def test_template_catalog_python_task_resources_and_library_are_authenticated(tm
             assert any(t['kind']=='python-package' and t['id']==ident for t in library.json()['tasks'])
             assert (await client.get('/api/task-templates')).status_code==401
     asyncio.run(exercise())
-

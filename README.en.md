@@ -15,7 +15,7 @@ The product model is **task → Codex + Sandbox → result**. Instructions and a
 
 ### Structured task packages (unreleased candidate)
 
-The default Task view initializes `task.toml`, `instruction.md`, inputs, scoped Skills and verifier files when a Task is created. It supports import, versioned revisions, reuse as a new Task, per-round evidence exports and explicit human review. Definition versions, execution completion, independent verification and human acceptance remain separate. The private library includes general Tasks and Python release Tasks; legacy history never receives invented definitions, trajectories or scores.
+The default Task view initializes `task.toml`, `instruction.md`, inputs, scoped Skills and verifier files when a Task is created. It supports import, versioned revisions, reuse as a new Task, per-round evidence exports and explicit human review. By default, reuse starts the new Task with the current saved `instruction.md`. Definition versions, execution completion, independent verification and human acceptance remain separate. The private library includes general Tasks and Python release Tasks; legacy history never receives invented definitions, trajectories or scores.
 
 Templates fix the method and acceptance logic while instances supply parameters. The candidate includes a source-bounded report template and a Python release adapter over the existing read-only preflight → exact confirmation → scoped publication → CI/OIDC/PyPI/clean-install chain. Model, environment, repository and Publisher resources are references, not embedded credentials or inherited publishing grants. See the [lifecycle and resource contract](docs/tasks.en.md#task-package-lifecycle).
 

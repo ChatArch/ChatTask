@@ -358,6 +358,7 @@ class DurableTaskService:
             actor = evaluation['actor']
             if actor != task['owner'] and task.get('members', {}).get(actor) != 'editor':
                 evaluation.update(status='unavailable', error='Evaluation permission was revoked', finished_at=now())
+                run['evaluation'] = evaluation
                 self._seal_run_data(run)
                 self.store.put('durable_runs', run['id'], run)
                 return evaluation

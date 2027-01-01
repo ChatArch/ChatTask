@@ -43,6 +43,8 @@ chattask task create --definition-dir ./example-task --image-profile python-pack
 | `GET /api/durable/tasks/{id}/runs/{run}/evaluations` | That exact round's evaluation history |
 | `POST /api/durable/tasks/{id}/review` | Explicit `request_id`, `run_id`, `expected_revision`, `decision`, criterion evidence and `notes` |
 
+The worker checks the requester's edit permission again when it picks up a queued evaluation. If that permission was revoked, the worker does not run the verifier. The round summary, evaluation history and download all mark the evaluation as `unavailable` without changing the round's execution result.
+
 The independent verifier starts a new Sandbox from the frozen definition and exact round outputs. Operators must provision required Python/Rewardkit/supported Codex judge dependencies. Missing dependencies or unavailable upstreams are verification errors, not evidence that content passed or failed. A configured model/image/gateway reference does not prove live availability.
 
 ### Conversation submission

@@ -43,6 +43,8 @@ chattask task create --definition-dir ./example-task --image-profile python-pack
 | `GET /api/durable/tasks/{id}/runs/{run}/evaluations` | 原轮次的验证历史 |
 | `POST /api/durable/tasks/{id}/review` | `request_id`、`run_id`、`expected_revision`、`decision`、逐项 `criteria`、`notes` 的显式人工决定 |
 
+worker 领取验证请求时会复查发起人的编辑权限。若权限已撤销，worker 不运行验证器，轮次摘要、验证历史和下载包均将该次验证标为 `unavailable`，不改变原轮次的执行结果。
+
 独立 verifier 从冻结定义及本轮输出启动一个新 Sandbox；镜像须已包含任务需要的 Python/Rewardkit/受支持 Codex judge。缺依赖或上游不可用属于验证错误，不能伪装成内容不合格或合格。已配置的模型、镜像或网关引用不证明当前可用性。
 
 ### 从对话直接创建

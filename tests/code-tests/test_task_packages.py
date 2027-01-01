@@ -351,6 +351,35 @@ def test_evaluation_is_queued_for_the_worker_not_run_in_the_request(tmp_path):
     assert svc.evaluations('owner',task['id'],run['id'])[-1]['status']=='passed'
 
 
+def test_revoked_evaluation_matches_history_run_and_download(tmp_path):
+    class Verifier:
+        async def evaluate(self, *args, **kwargs):
+            pytest.fail('A viewer must not start the queued verifier')
+
+    svc = DurableTaskService(TaskStore(tmp_path / 'state'), SyntheticNativeExecutor())
+    files = definition()
+    files['task.toml'] = files['task.toml'].replace('method = "human"', 'method = "script"')
+    task_id = create(svc, definition=files)['id']
+    run = asyncio.run(svc.worker_once())
+    run_id = run['id']
+    svc.package_verifier = Verifier()
+    svc.grant('owner', task_id, {'request_id': 'grant', 'principal': 'peer', 'role': 'editor'})
+    queued = asyncio.run(svc.evaluate_package('peer', task_id, run_id, {'request_id': 'check'}))
+    assert queued['status'] == 'queued'
+    svc.grant('owner', task_id, {'request_id': 'downgrade', 'principal': 'peer', 'role': 'viewer'})
+
+    finished = asyncio.run(svc.worker_once())
+    assert finished['id'] == queued['id'] and finished['status'] == 'unavailable'
+    assert 'reward' not in finished
+    assert svc.evaluations('owner', task_id, run_id) == [run['evaluation'], finished]
+    current = svc.run('owner', task_id, run_id)
+    assert current['status'] == 'completed'
+    assert current['evaluation'] == finished
+    with zipfile.ZipFile(io.BytesIO(svc.store.artifact(run_id, 'task-data.zip'))) as archive:
+        assert json.loads(archive.read('run.json'))['evaluation'] == finished
+        assert json.loads(archive.read(f"verifier/{finished['id']}/evaluation.json")) == finished
+
+
 def test_a_required_failure_cannot_be_averaged_away_by_a_high_total_score(tmp_path):
     class Verifier:
         async def evaluate(self,*args,**kwargs):
